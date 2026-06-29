@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MacSnap! — Install Scanner</title>
+<style>
+  :root {
+    --ink:        #0d1b1e;
+    --turf:       #1f6b4a;
+    --turf-light: #2f8a61;
+    --flag:       #d4452c;
+    --sand:       #f4f0e6;
+    --line:       #d9d3c2;
+    --grey:       #5a6b66;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--ink);
+    color: var(--sand);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(244,240,230,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--turf);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-mark svg { width: 16px; height: 16px; }
+
+  .brand-text {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-text span {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--grey);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .installer-tag {
+    font-size: 11px;
+    color: var(--grey);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .installer-greeting {
+    font-size: 11px;
+    color: var(--grey);
+  }
+
+  .installer-buttons {
+    display: flex;
+    gap: 6px;
+  }
+
+  .installer-tag button {
+    background: rgba(47,138,97,0.18);
+    border: 1px solid rgba(47,138,97,0.5);
+    color: var(--turf-light);
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 5px 9px;
+    border-radius: 7px;
+    margin-left: 0;
+    flex: none;
+    width: auto;
+  }
+
+  .name-gate {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 1000;
+  }
+  .name-gate.hidden { display: none; }
+
+  .name-gate-card {
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+  }
+
+  .name-gate-brand {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--sand);
+    margin-bottom: 18px;
+  }
+
+  .name-gate-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 18px;
+    border-radius: 16px;
+    background: rgba(31,107,74,0.25);
+    border: 1px solid rgba(47,138,97,0.5);
+    color: var(--turf-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .name-gate-icon svg { width: 28px; height: 28px; }
+
+  .name-gate-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .name-gate-card p {
+    font-size: 13px;
+    color: var(--grey);
+    margin-bottom: 20px;
+  }
+
+  #name-input, #job-input, #venue-input, #job-input-2, #venue-input-2 {
+    width: 100%;
+    background: var(--sand);
+    color: var(--ink);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 16px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  #name-input:focus, #job-input:focus, #venue-input:focus,
+  #job-input-2:focus, #venue-input-2:focus { outline: 2px solid var(--turf-light); }
+
+  .name-gate-card p strong {
+    color: var(--sand);
+  }
+
+  .gate-copyright {
+    font-size: 10px;
+    color: var(--grey);
+    margin-top: 22px;
+    opacity: 0.7;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  #scan-region {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/3;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(244,240,230,0.1);
+  }
+
+  #scan-region video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .guide-box {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 82%;
+    pointer-events: none;
+  }
+
+  .guide-bars {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2px;
+    height: 38px;
+    margin-bottom: 6px;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 3px rgba(0,0,0,0.6));
+  }
+
+  .guide-bar {
+    background: var(--turf-light);
+    border-radius: 0.5px;
+  }
+
+  .guide-text {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--turf-light);
+    background: rgba(13,27,30,0.55);
+    border: 1.5px dashed var(--turf-light);
+    border-radius: 8px;
+    padding: 9px 0;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  }
+
+  .scan-state {
+    position: absolute;
+    bottom: 10px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(244,240,230,0.85);
+    text-transform: uppercase;
+  }
+
+  #scan-region.tappable { cursor: pointer; }
+
+  @keyframes focuspulse {
+    0%   { box-shadow: inset 0 0 0 0 rgba(47,138,97,0.9); }
+    50%  { box-shadow: inset 0 0 0 4px rgba(47,138,97,0.9); }
+    100% { box-shadow: inset 0 0 0 0 rgba(47,138,97,0); }
+  }
+  #scan-region.pulse { animation: focuspulse 0.5s ease-out; }
+
+  #placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--grey);
+    font-size: 13px;
+    text-align: center;
+    padding: 0 30px;
+  }
+
+  #placeholder svg { width: 36px; height: 36px; opacity: 0.5; }
+
+  .result-card {
+    background: var(--sand);
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 18px;
+    display: none;
+  }
+
+  .result-card.show { display: block; animation: rise 0.25s ease-out; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--turf);
+    margin-bottom: 6px;
+  }
+
+  .result-value {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: "SF Mono", "Roboto Mono", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .result-value:focus { outline: none; border-bottom: 2px solid var(--turf); }
+
+  .result-meta {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--grey);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--turf); flex-shrink: 0; }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .actions-secondary {
+    align-items: center;
+  }
+
+  .camera-actions {
+    margin-top: 4px;
+  }
+
+  .btn-large {
+    width: 100%;
+    padding: 19px 18px;
+    font-size: 17px;
+  }
+
+  .btn-small {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 10px 18px;
+    font-size: 13px;
+    margin-left: auto;
+  }
+
+  .btn-small-full {
+    width: 100%;
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+
+  .capture-preview {
+    background: rgba(244,240,230,0.06);
+    border-radius: 14px;
+    padding: 10px;
+  }
+
+  .capture-preview-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-bottom: 8px;
+  }
+
+  .capture-preview img {
+    width: 100%;
+    border-radius: 8px;
+    background: #fff;
+    display: block;
+  }
+
+  .form-section {
+    background: rgba(244,240,230,0.06);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--turf-light);
+    margin-bottom: 10px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    font-size: 14px;
+    color: var(--sand);
+    border-bottom: 1px solid rgba(244,240,230,0.08);
+  }
+  .check-row:last-of-type { border-bottom: none; }
+
+  .check-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--turf);
+    flex-shrink: 0;
+  }
+
+  #other-input, #plan-location-input {
+    width: 100%;
+    background: var(--sand);
+    color: var(--ink);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+  #other-input:focus, #plan-location-input:focus { outline: 2px solid var(--turf-light); }
+
+  button {
+    font-family: inherit;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--turf);
+    color: var(--sand);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @keyframes sendpulse {
+    0%   { box-shadow: 0 0 0 0 rgba(47,138,97,0.55); }
+    70%  { box-shadow: 0 0 0 10px rgba(47,138,97,0); }
+    100% { box-shadow: 0 0 0 0 rgba(47,138,97,0); }
+  }
+  .btn-primary.ready-to-send:not(:disabled) {
+    animation: sendpulse 1.6s ease-out infinite;
+  }
+
+  .btn-ghost {
+    background: rgba(244,240,230,0.08);
+    color: var(--sand);
+    border: 1px solid rgba(244,240,230,0.18);
+    flex: 0 0 auto;
+    width: 52px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-ghost svg { width: 36px; height: 36px; }
+
+  .complete-selected {
+    background: var(--turf) !important;
+    border-color: var(--turf) !important;
+    color: var(--sand) !important;
+  }
+
+  .btn-secondary {
+    background: rgba(244,240,230,0.08);
+    color: var(--sand);
+    border: 1px solid rgba(244,240,230,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-torch-active {
+    background: var(--flag) !important;
+    border-color: var(--flag) !important;
+    color: var(--sand) !important;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--grey);
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 10px;
+  }
+
+  .hint strong { color: var(--sand); font-weight: 600; }
+
+  #manual-toggle {
+    background: none;
+    border: none;
+    color: var(--turf-light);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    padding: 4px;
+    flex: none;
+  }
+
+  #manual-wrap {
+    display: none;
+    gap: 10px;
+  }
+  #manual-wrap.show { display: flex; }
+
+  #manual-input {
+    flex: 1;
+    background: var(--sand);
+    color: var(--ink);
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-family: "SF Mono", "Roboto Mono", monospace;
+  }
+  #manual-input:focus { outline: 2px solid var(--turf-light); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--turf);
+    color: var(--sand);
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .toast-check {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    animation: checkpop 0.35s ease-out;
+  }
+  @keyframes checkpop {
+    0%   { transform: scale(0.4); opacity: 0; }
+    60%  { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  footer {
+    padding: 10px 20px 18px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--grey);
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scanline { animation: none; top: 50%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 5h2v14H5V5zm4 0h1v14H9V5zm3 0h2v14h-2V5zm4 0h1v14h-1V5zm3 0h2v14h-2V5z" fill="#F4F0E6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        MacSnap!
+        <span>Install Scanner</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="installer-tag" class="installer-tag" style="display:none;"></span>
+    </div>
+  </header>
+
+  <div id="name-gate" class="name-gate">
+    <div class="name-gate-card">
+      <div class="name-gate-brand">MacSnap!</div>
+      <div class="name-gate-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>Quick setup</h2>
+      <p>Saved on this phone — you'll only see this once.</p>
+      <input id="name-input" type="text" placeholder="Your name, e.g. Ivan" autocomplete="off" autocapitalize="words">
+      <input id="job-input" type="text" placeholder="Job number" autocomplete="off" inputmode="numeric">
+      <input id="venue-input" type="text" placeholder="Structure / location" autocomplete="off" autocapitalize="words">
+      <button class="btn-primary" id="btn-save-name">Save & continue</button>
+      <div class="gate-copyright">© Lewis Jones 2026. Unauthorized copying or distribution of MacSnap! is prohibited.</div>
+    </div>
+  </div>
+
+  <div id="confirm-gate" class="name-gate hidden">
+    <div class="name-gate-card">
+      <div class="name-gate-brand">MacSnap!</div>
+      <div class="name-gate-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 id="confirm-heading">Still here?</h2>
+      <p id="confirm-subtext">Job <strong id="confirm-job-display"></strong> at <strong id="confirm-venue-display"></strong></p>
+      <button class="btn-primary" id="btn-confirm-yes" style="margin-bottom:10px;">Yes, continue →</button>
+      <button class="btn-ghost" id="btn-confirm-no" style="width:100%; justify-content:center;">No, new job/structure</button>
+      <div class="gate-copyright">© Lewis Jones 2026. Unauthorized copying or distribution of MacSnap! is prohibited.</div>
+    </div>
+  </div>
+
+  <div id="update-gate" class="name-gate hidden">
+    <div class="name-gate-card">
+      <div class="name-gate-brand">MacSnap!</div>
+      <div class="name-gate-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2>New job / structure</h2>
+      <p>This updates what gets sent with every scan.</p>
+      <input id="job-input-2" type="text" placeholder="Job number" autocomplete="off" inputmode="numeric">
+      <input id="venue-input-2" type="text" placeholder="Structure / location" autocomplete="off" autocapitalize="words">
+      <button class="btn-primary" id="btn-save-update">Save & continue</button>
+      <div class="gate-copyright">© Lewis Jones 2026. Unauthorized copying or distribution of MacSnap! is prohibited.</div>
+    </div>
+  </div>
+
+  <main>
+
+    <div id="scan-region">
+      <video id="video" playsinline muted></video>
+      <canvas id="capture-canvas" style="display:none;"></canvas>
+      <div id="placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Tap "Start camera" to read the MAC digits</span>
+      </div>
+      <div class="guide-box" id="guide-box" style="display:none;">
+        <div class="guide-bars">
+          <div class="guide-bar" style="width:2px"></div><div class="guide-bar" style="width:1px"></div>
+          <div class="guide-bar" style="width:3px"></div><div class="guide-bar" style="width:1px"></div>
+          <div class="guide-bar" style="width:1px"></div><div class="guide-bar" style="width:2px"></div>
+          <div class="guide-bar" style="width:1px"></div><div class="guide-bar" style="width:3px"></div>
+          <div class="guide-bar" style="width:2px"></div><div class="guide-bar" style="width:1px"></div>
+          <div class="guide-bar" style="width:1px"></div><div class="guide-bar" style="width:2px"></div>
+          <div class="guide-bar" style="width:3px"></div><div class="guide-bar" style="width:1px"></div>
+          <div class="guide-bar" style="width:2px"></div><div class="guide-bar" style="width:1px"></div>
+          <div class="guide-bar" style="width:1px"></div><div class="guide-bar" style="width:3px"></div>
+          <div class="guide-bar" style="width:1px"></div><div class="guide-bar" style="width:2px"></div>
+        </div>
+        <div class="guide-text">LINE UP MAC DIGITS (NOT SERIAL NO.)</div>
+      </div>
+      <div class="scan-state" id="scan-state" style="display:none;">Tap Capture when lined up</div>
+    </div>
+
+    <div class="camera-actions">
+      <button class="btn-primary btn-large" id="btn-camera">Start camera</button>
+      <button class="btn-primary btn-large" id="btn-capture" style="display:none;">Capture</button>
+    </div>
+
+    <button class="btn-secondary btn-small-full" id="btn-skip-scan">Skip — couldn't scan</button>
+
+    <div class="actions actions-secondary">
+      <button class="btn-ghost" id="btn-torch" aria-label="Toggle torch" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9.5 14.5L4 20a1.7 1.7 0 0 0 2.4 2.4l5.5-5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.5 14.5l2.7-2.7 5 1.4-3.6 3.6-1.4-5z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.2 11.8L17.8 6.2 21 3l-3.2 3.2-5.6 5.6z" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="18" y1="2.5" x2="18" y2="4.5" stroke-linecap="round"/>
+          <line x1="21.5" y1="5" x2="20" y2="6.5" stroke-linecap="round"/>
+          <line x1="22.5" y1="8.5" x2="20.3" y2="8.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="btn-ghost" id="btn-manual-toggle" aria-label="Enter manually">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 17.25V20h2.75L20 6.75 17.25 4 4 17.25z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="manual-wrap">
+      <input id="manual-input" type="text" placeholder="Type Mac digits manually" autocapitalize="characters" autocomplete="off">
+      <button class="btn-primary" id="btn-manual-use" style="flex:0 0 auto; width:84px;">Use</button>
+    </div>
+
+    <div class="result-card" id="result-card">
+      <div class="result-label">Exterity Mac (confirm or correct)</div>
+      <input class="result-value" id="result-value" type="text" autocapitalize="characters" autocomplete="off" inputmode="text">
+      <div class="result-meta"><span class="dot"></span><span id="result-meta-text">Captured just now</span></div>
+    </div>
+
+    <div id="capture-preview" class="capture-preview" style="display:none;">
+      <div class="capture-preview-label">What was captured — compare with the digits above</div>
+      <img id="capture-preview-img">
+    </div>
+
+    <div id="equipment-section" class="form-section" style="display:none;">
+      <div class="section-label">Location (Number on plan or describe!)</div>
+      <input id="plan-location-input" type="text" placeholder="e.g. 12, or describe the spot" autocomplete="off" style="margin-bottom:14px;">
+      <div class="section-label">Equipment installed</div>
+      <label class="check-row"><input type="checkbox" value="55 inch Tv" class="equip-check"> 55 inch Tv</label>
+      <label class="check-row"><input type="checkbox" value="43 inch tv" class="equip-check"> 43 inch tv</label>
+      <label class="check-row"><input type="checkbox" value="Stand" class="equip-check"> Stand</label>
+      <label class="check-row"><input type="checkbox" value="Exterity" class="equip-check" checked> Exterity</label>
+    </div>
+
+    <div id="complete-section" class="form-section" style="display:none;">
+      <div class="section-label">Job Complete?</div>
+      <div class="actions">
+        <button class="btn-primary" id="btn-complete-yes">Yes</button>
+        <button class="btn-ghost" id="btn-complete-no" style="justify-content:center;">No</button>
+      </div>
+    </div>
+
+    <div id="reasons-section" class="form-section" style="display:none;">
+      <div class="section-label">Why Not?</div>
+      <label class="check-row"><input type="checkbox" value="No Poe" class="reason-check"> No Poe</label>
+      <label class="check-row"><input type="checkbox" value="No Cat5" class="reason-check"> No Cat5</label>
+      <label class="check-row"><input type="checkbox" value="No Power installed" class="reason-check"> No Power installed</label>
+      <label class="check-row"><input type="checkbox" value="Power NOT On" class="reason-check"> Power NOT On</label>
+      <label class="check-row"><input type="checkbox" value="No Furniture" class="reason-check"> No Furniture</label>
+      <input id="other-input" type="text" placeholder="Other (optional)" autocomplete="off" style="margin-top:10px;">
+    </div>
+
+    <button class="btn-primary btn-large" id="btn-submit" disabled>Send to install form →</button>
+
+    <p class="hint">Start every job here. Line up the <strong>digits under the MAC barcode</strong> with the guide, tap Capture, then check the digits are right before sending. If it's scuffed or won't read, tap the pencil to type it instead.</p>
+
+  </main>
+
+  <footer>MacSnap! · Install tracking · Start here for every job<br>© Lewis Jones 2026. Unauthorized copying or distribution of MacSnap! is prohibited.</footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(function () {
+  const FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSe3Hciaw2UmsN7gy9BDdOwwMEDK76oO2Dcb9ZkG4J0LTNeffw/viewform";
+  const FORM_RESPONSE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSe3Hciaw2UmsN7gy9BDdOwwMEDK76oO2Dcb9ZkG4J0LTNeffw/formResponse";
+  const ENTRY_NAME       = "entry.682346255";  // installer Name
+  const ENTRY_LOCATION   = "entry.1961882643"; // Location/Structure Name
+  const ENTRY_JOB        = "entry.1728239759"; // JOB NUMBER
+  const ENTRY_PLAN       = "entry.1133003866"; // Location (Number on plan or describe!)
+  const ENTRY_EQUIPMENT  = "entry.1043809043"; // Equipment installed (checkbox, multi)
+  const ENTRY_ID         = "entry.846307";     // Exterity Mac (LAST 6 DIGITS)
+  const ENTRY_COMPLETE   = "entry.1990645547"; // Job Complete? (Yes/No)
+  const ENTRY_WHY_NOT    = "entry.1158375980"; // Why Not? [Why] (checkbox, multi)
+  const ENTRY_OTHER      = "entry.544145334";  // Other (text)
+  const ENTRY_PHOTO      = "entry.68415372";   // Capture Photo (link, text)
+  const PHOTO_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbxyiqkVqCWGXyJ0dJajYJ-FQUiczj2HvD8_gAByQmFGqaqYQN9Sxv0qJmEN84dhndma/exec";
+
+  const STORAGE_KEY = "macsnap_installer_session";
+
+  // ---------------------------------------------------------------
+  // SETUP GATES — first-use form, then confirm-or-update each time
+  // ---------------------------------------------------------------
+  const nameGate     = document.getElementById('name-gate');
+  const confirmGate  = document.getElementById('confirm-gate');
+  const updateGate   = document.getElementById('update-gate');
+
+  const nameInput    = document.getElementById('name-input');
+  const jobInput     = document.getElementById('job-input');
+  const venueInput   = document.getElementById('venue-input');
+  const btnSaveName  = document.getElementById('btn-save-name');
+
+  const confirmJobDisplay   = document.getElementById('confirm-job-display');
+  const confirmVenueDisplay = document.getElementById('confirm-venue-display');
+  const btnConfirmYes = document.getElementById('btn-confirm-yes');
+  const btnConfirmNo  = document.getElementById('btn-confirm-no');
+
+  const jobInput2    = document.getElementById('job-input-2');
+  const venueInput2  = document.getElementById('venue-input-2');
+  const btnSaveUpdate = document.getElementById('btn-save-update');
+
+  const installerTag = document.getElementById('installer-tag');
+
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+    catch (e) { return null; }
+  }
+  function setSession(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  let session = getSession();
+  let lastActivityTime = Date.now();
+  const IDLE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
+  let pendingCameraStart = false; // true when confirm screen was triggered by a camera request
+
+  function hideAllGates() {
+    nameGate.classList.add('hidden');
+    confirmGate.classList.add('hidden');
+    updateGate.classList.add('hidden');
+  }
+
+  function showInstallerTag() {
+    if (!session || !session.name) { installerTag.style.display = 'none'; return; }
+    installerTag.style.display = 'inline';
+    installerTag.innerHTML = 'Hi, ' + session.name + '<button id="btn-new-job">new job</button><button id="btn-change-name">reset</button>';
+    document.getElementById('btn-new-job').addEventListener('click', () => {
+      pendingCameraStart = false;
+      hideAllGates();
+      updateGate.classList.remove('hidden');
+      jobInput2.value = session.job || '';
+      venueInput2.value = session.venue || '';
+      jobInput2.focus();
+    });
+    document.getElementById('btn-change-name').addEventListener('click', () => {
+      hideAllGates();
+      nameGate.classList.remove('hidden');
+      nameInput.value = session.name || '';
+      jobInput.value = session.job || '';
+      venueInput.value = session.venue || '';
+      nameInput.focus();
+    });
+  }
+
+  function goToConfirmScreen() {
+    hideAllGates();
+    confirmGate.classList.remove('hidden');
+    confirmJobDisplay.textContent = session.job;
+    confirmVenueDisplay.textContent = session.venue;
+  }
+
+  // First-time save: name + job + structure together
+  btnSaveName.addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    const job = jobInput.value.trim();
+    const venue = venueInput.value.trim();
+    if (!name) { nameInput.focus(); return; }
+    if (!job) { jobInput.focus(); return; }
+    if (!venue) { venueInput.focus(); return; }
+    session = { name, job, venue };
+    setSession(session);
+    hideAllGates();
+    showInstallerTag();
+  });
+
+  [nameInput, jobInput, venueInput].forEach((el, i, arr) => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (i < arr.length - 1) { arr[i + 1].focus(); }
+      else { btnSaveName.click(); }
+    });
+  });
+
+  // Confirm screen: Yes keeps job/structure, No opens the update form
+  btnConfirmYes.addEventListener('click', () => {
+    hideAllGates();
+    lastActivityTime = Date.now();
+    if (pendingCameraStart) {
+      pendingCameraStart = false;
+      startCamera();
+    }
+  });
+
+  btnConfirmNo.addEventListener('click', () => {
+    pendingCameraStart = false;
+    hideAllGates();
+    updateGate.classList.remove('hidden');
+    jobInput2.value = session.job || '';
+    venueInput2.value = session.venue || '';
+    jobInput2.focus();
+  });
+
+  btnSaveUpdate.addEventListener('click', () => {
+    const job = jobInput2.value.trim();
+    const venue = venueInput2.value.trim();
+    if (!job) { jobInput2.focus(); return; }
+    if (!venue) { venueInput2.focus(); return; }
+    session.job = job;
+    session.venue = venue;
+    setSession(session);
+    hideAllGates();
+  });
+
+  [jobInput2, venueInput2].forEach((el, i, arr) => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (i < arr.length - 1) { arr[i + 1].focus(); }
+      else { btnSaveUpdate.click(); }
+    });
+  });
+
+  // Decide what to show on load
+  if (session && session.name && session.job && session.venue) {
+    showInstallerTag();
+    goToConfirmScreen();
+  } else {
+    nameGate.classList.remove('hidden');
+    nameInput.focus();
+  }
+
+  const video           = document.getElementById('video');
+  const captureCanvas   = document.getElementById('capture-canvas');
+  const scanRegion       = document.getElementById('scan-region');
+  const placeholder      = document.getElementById('placeholder');
+  const guideBox          = document.getElementById('guide-box');
+  const scanState         = document.getElementById('scan-state');
+  const btnCamera         = document.getElementById('btn-camera');
+  const btnCapture        = document.getElementById('btn-capture');
+  const btnSkipScan       = document.getElementById('btn-skip-scan');
+  const btnSubmit         = document.getElementById('btn-submit');
+  const btnManualToggle   = document.getElementById('btn-manual-toggle');
+  const btnTorch          = document.getElementById('btn-torch');
+  const manualWrap        = document.getElementById('manual-wrap');
+  const manualInput       = document.getElementById('manual-input');
+  const btnManualUse      = document.getElementById('btn-manual-use');
+  const resultCard        = document.getElementById('result-card');
+  const resultValue       = document.getElementById('result-value');
+  const resultMetaText    = document.getElementById('result-meta-text');
+  const toast             = document.getElementById('toast');
+  const capturePreview    = document.getElementById('capture-preview');
+  const capturePreviewImg = document.getElementById('capture-preview-img');
+  const equipmentSection  = document.getElementById('equipment-section');
+  const completeSection   = document.getElementById('complete-section');
+  const reasonsSection    = document.getElementById('reasons-section');
+  const btnCompleteYes    = document.getElementById('btn-complete-yes');
+  const btnCompleteNo     = document.getElementById('btn-complete-no');
+  const otherInput        = document.getElementById('other-input');
+  const planLocationInput = document.getElementById('plan-location-input');
+
+  let jobComplete = null; // 'Yes' | 'No' | null
+  let capturedPhotoDataUrl = null; // most recent captured image, for upload on submit
+
+  let scanning      = false;
+  let currentValue  = null;
+  let activeTrack   = null;
+  let torchOn       = false;
+  let ocrBusy       = false;
+
+  function showToast(msg, success) {
+    toast.innerHTML = success
+      ? '<svg class="toast-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" xmlns="http://www.w3.org/2000/svg"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>' + msg
+      : msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  // The bottom Send button should only ever be usable once Job Complete?
+  // has actually been answered — MAC alone (even blank, via Skip) isn't
+  // enough, since tapping it earlier was submitting with no completion
+  // status at all. The real submit paths are "Yes" (auto-submits) and
+  // ticking a Why-Not reason under "No" (also auto-submits) — this button
+  // is mainly a safety-net retry if one of those auto-submits failed.
+  function updateSubmitButtonState() {
+    btnSubmit.disabled = !jobComplete;
+  }
+
+  function setResult(value, source) {
+    currentValue = value.trim();
+    resultValue.value = currentValue;
+    if (source === 'manual') {
+      resultMetaText.textContent = 'Entered manually';
+    } else if (source === 'skip') {
+      resultMetaText.textContent = 'Marked as not scanned';
+    } else {
+      resultMetaText.textContent = 'Captured — check it\u2019s correct';
+    }
+    resultCard.classList.add('show');
+    updateSubmitButtonState();
+    if (source === 'capture' && navigator.vibrate) navigator.vibrate(60);
+    if (source !== 'skip') {
+      resultValue.focus();
+      resultValue.select();
+    }
+    equipmentSection.style.display = 'block';
+    completeSection.style.display = 'block';
+  }
+
+  resultValue.addEventListener('input', () => {
+    currentValue = resultValue.value.trim();
+  });
+
+  async function startCamera() {
+    if (scanning) return;
+    try {
+      btnCamera.textContent = 'Starting…';
+      btnCamera.disabled = true;
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width:  { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        });
+      } catch (permErr) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } }
+          });
+        } catch (permErr2) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        }
+      }
+
+      const [track] = stream.getVideoTracks();
+      activeTrack = track;
+      if (track && track.getCapabilities) {
+        const caps = track.getCapabilities();
+        if (caps.focusMode && caps.focusMode.includes('continuous')) {
+          try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+        }
+        if (caps.torch) {
+          btnTorch.style.display = 'flex';
+        }
+      }
+
+      video.srcObject = stream;
+      await video.play();
+
+      placeholder.style.display = 'none';
+      guideBox.style.display = 'block';
+      scanState.style.display = 'block';
+      scanning = true;
+      btnCamera.style.display = 'none';
+      btnCapture.style.display = 'block';
+
+    } catch (err) {
+      btnCamera.textContent = 'Start camera';
+      btnCamera.disabled = false;
+      if (err.name === 'NotAllowedError') {
+        showToast('Camera permission denied — check Safari settings');
+      } else if (err.name === 'NotFoundError') {
+        showToast('No camera found on this device');
+      } else {
+        showToast('Camera unavailable — try manual entry');
+      }
+      console.error(err);
+    }
+  }
+
+  // Crop a generous region around where the MAC digit row typically sits
+  // relative to the guide box, capture it as a still frame, and run OCR.
+  // A still frame is far more reliable for OCR than scanning live video.
+  async function captureAndRead() {
+    if (!scanning || ocrBusy) return;
+    ocrBusy = true;
+    btnCapture.textContent = 'Reading…';
+    btnCapture.disabled = true;
+    scanState.textContent = 'Reading digits…';
+
+    try {
+      const vw = video.videoWidth;
+      const vh = video.videoHeight;
+
+      // Guide box sits centered, ~82% width, positioned around the
+      // vertical middle of the frame. The actual MAC digit row sits
+      // just BELOW where the guide box visually highlights (since the
+      // guide marks the barcode itself, and the digits print underneath
+      // it on the label) — so shift the crop down to follow that gap.
+      const cropW = vw * 0.86;
+      const cropH = vh * 0.22;
+      const cropX = (vw - cropW) / 2;
+      const cropY = (vh * 0.50);  // start at vertical center, extend down
+
+      captureCanvas.width = cropW;
+      captureCanvas.height = cropH;
+      const ctx = captureCanvas.getContext('2d');
+      ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+      // Upscale 2x and boost contrast before OCR — a sharp synthetic test
+      // reads perfectly, so closing the gap between "looks sharp on a small
+      // preview" and "actually sharp enough for OCR" comes down to giving
+      // Tesseract more pixels and starker black/white separation to work with.
+      const upscale = 2;
+      const procCanvas = document.createElement('canvas');
+      procCanvas.width = cropW * upscale;
+      procCanvas.height = cropH * upscale;
+      const pctx = procCanvas.getContext('2d');
+      pctx.imageSmoothingEnabled = true;
+      pctx.imageSmoothingQuality = 'high';
+      pctx.drawImage(captureCanvas, 0, 0, procCanvas.width, procCanvas.height);
+
+      // Grayscale + contrast stretch
+      const imgData = pctx.getImageData(0, 0, procCanvas.width, procCanvas.height);
+      const px = imgData.data;
+      let min = 255, max = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        const gray = (px[i] + px[i+1] + px[i+2]) / 3;
+        if (gray < min) min = gray;
+        if (gray > max) max = gray;
+      }
+      const range = Math.max(max - min, 1);
+      for (let i = 0; i < px.length; i += 4) {
+        const gray = (px[i] + px[i+1] + px[i+2]) / 3;
+        const stretched = Math.round(((gray - min) / range) * 255);
+        px[i] = px[i+1] = px[i+2] = stretched;
+      }
+      pctx.putImageData(imgData, 0, 0);
+
+      const dataUrl = procCanvas.toDataURL('image/png');
+
+      // Show the capture in its own permanent comparison section, right
+      // below the result field, so it's easy to check the digits against
+      // the photo without digging into a debug panel.
+      capturePreview.style.display = 'block';
+      capturePreviewImg.src = dataUrl;
+      capturedPhotoDataUrl = dataUrl;
+
+      const { data } = await Tesseract.recognize(dataUrl, 'eng', {
+        tessedit_char_whitelist: '0123456789ABCDEFabcdef',
+      });
+
+      const cleaned = (data.text || '')
+        .toUpperCase()
+        .replace(/[^0-9A-F]/g, '');
+
+      // Exterity MAC strings on these labels consistently start with the
+      // vendor prefix "00181C". If OCR picked up a stray extra character
+      // (noise from the crop edge, etc.), a blind slice(0,12) can grab the
+      // wrong 12-character window and silently corrupt the result. Anchor
+      // on the known prefix when present, otherwise fall back to the
+      // longest 12-char run starting from position 0.
+      let finalValue;
+      const prefixIndex = cleaned.indexOf('00181C');
+      if (prefixIndex !== -1 && cleaned.length - prefixIndex >= 12) {
+        finalValue = cleaned.slice(prefixIndex, prefixIndex + 12);
+      } else {
+        finalValue = cleaned.slice(0, 12);
+      }
+
+      if (cleaned.length >= 10) {
+        setResult(finalValue, 'capture');
+        if (finalValue.length === 12 && prefixIndex !== -1) {
+          showToast('Captured — check it\u2019s correct');
+        } else {
+          // Either short, or we couldn't anchor on the known prefix —
+          // flag this clearly rather than presenting it as a clean result.
+          resultMetaText.textContent = 'Got ' + cleaned.length + ' raw chars — check carefully (raw: ' + cleaned + ')';
+          showToast('Please double-check before sending');
+        }
+      } else {
+        showToast('Could not read it clearly — try again or type it');
+        scanState.textContent = 'Tap Capture when lined up';
+      }
+
+    } catch (err) {
+      console.error('OCR error:', err);
+      showToast('Could not read it — try again or type it');
+      scanState.textContent = 'Tap Capture when lined up';
+    } finally {
+      ocrBusy = false;
+      btnCapture.textContent = 'Capture';
+      btnCapture.disabled = false;
+    }
+  }
+
+  btnCamera.addEventListener('click', () => {
+    const idleFor = Date.now() - lastActivityTime;
+    if (idleFor >= IDLE_THRESHOLD_MS && session && session.name && session.job && session.venue) {
+      // Been away a while — re-confirm who's using this phone and for what
+      // job/structure before letting them start the next scan, so a phone
+      // handed to someone else (or left idle overnight) doesn't silently
+      // attribute the wrong installer/job to the next submission.
+      pendingCameraStart = true;
+      goToConfirmScreen();
+      return;
+    }
+    startCamera();
+  });
+  btnCapture.addEventListener('click', captureAndRead);
+
+  btnSkipScan.addEventListener('click', () => {
+    // Require a photo to exist before allowing skip — otherwise an
+    // installer could tap Skip without ever attempting a capture, leaving
+    // the engineer with nothing to fault-find against. Deliberate "give up
+    // on scanning" path: fills a clear marker into the Mac field rather
+    // than leaving it blank, so it's obvious in the spreadsheet why it's
+    // empty, while keeping whatever photo was captured for reference.
+    if (!capturedPhotoDataUrl) {
+      showToast('Take a photo first (tap Capture), then Skip if it won\u2019t read');
+      return;
+    }
+    setResult('Could not scan', 'skip');
+  });
+
+  btnTorch.addEventListener('click', () => {
+    setTorch(!torchOn);
+  });
+
+  function setTorch(on) {
+    if (!activeTrack) return;
+    activeTrack.applyConstraints({ advanced: [{ torch: on }] })
+      .then(() => {
+        torchOn = on;
+        btnTorch.classList.toggle('btn-torch-active', on);
+      })
+      .catch(() => {});
+  }
+
+  btnManualToggle.addEventListener('click', () => {
+    manualWrap.classList.toggle('show');
+    if (manualWrap.classList.contains('show')) manualInput.focus();
+  });
+
+  btnManualUse.addEventListener('click', () => {
+    const val = manualInput.value.trim();
+    if (!val) { showToast('Type a value first'); return; }
+    capturedPhotoDataUrl = null; // no photo for a manually-typed entry
+    setResult(val, 'manual');
+  });
+
+  manualInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') btnManualUse.click();
+  });
+
+  btnCompleteYes.addEventListener('click', () => {
+    jobComplete = 'Yes';
+    reasonsSection.style.display = 'none';
+    btnCompleteYes.classList.add('complete-selected');
+    btnCompleteNo.classList.remove('complete-selected');
+    btnSubmit.classList.remove('ready-to-send');
+    updateSubmitButtonState();
+    submitJob();
+  });
+
+  btnCompleteNo.addEventListener('click', () => {
+    jobComplete = 'No';
+    reasonsSection.style.display = 'block';
+    btnCompleteNo.classList.add('complete-selected');
+    btnCompleteYes.classList.remove('complete-selected');
+    updateSubmitButtonState();
+    btnSubmit.classList.add('ready-to-send');
+    showToast('Select the reason(s), then tap Send to finish');
+  });
+
+  function buildFormData() {
+    const formData = new FormData();
+    if (currentValue) {
+      formData.append(ENTRY_ID, currentValue);
+    }
+
+    if (session) {
+      if (session.name)  formData.append(ENTRY_NAME, session.name);
+      if (session.job)   formData.append(ENTRY_JOB, session.job);
+      if (session.venue) formData.append(ENTRY_LOCATION, session.venue);
+    }
+
+    document.querySelectorAll('.equip-check:checked').forEach(cb => {
+      formData.append(ENTRY_EQUIPMENT, cb.value);
+    });
+
+    const planVal = planLocationInput.value.trim();
+    if (planVal) formData.append(ENTRY_PLAN, planVal);
+
+    if (jobComplete) {
+      formData.append(ENTRY_COMPLETE, jobComplete);
+    }
+
+    if (jobComplete === 'No') {
+      document.querySelectorAll('.reason-check:checked').forEach(cb => {
+        formData.append(ENTRY_WHY_NOT, cb.value);
+      });
+      const otherVal = otherInput.value.trim();
+      if (otherVal) formData.append(ENTRY_OTHER, otherVal);
+    }
+
+    return formData;
+  }
+
+  let submitting = false;
+
+  // Upload the captured photo to the Apps Script web app, which saves it
+  // to Drive and hands back a shareable link. Returns null if there's no
+  // photo to upload (e.g. manual entry) or if the upload itself fails —
+  // either way, the job submission should still proceed without blocking.
+  async function uploadPhotoIfPresent() {
+    if (!capturedPhotoDataUrl) return null;
+    try {
+      const response = await fetch(PHOTO_UPLOAD_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          image: capturedPhotoDataUrl,
+          filename: 'scan_' + Date.now() + '.png'
+        })
+      });
+      const result = await response.json();
+      if (result.success) return result.link;
+      console.error('Photo upload failed:', result.error);
+      return null;
+    } catch (err) {
+      console.error('Photo upload error:', err);
+      return null;
+    }
+  }
+
+  async function submitJob() {
+    if (!jobComplete || submitting) return;
+    submitting = true;
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = 'Uploading photo…';
+
+    try {
+      const photoLink = await uploadPhotoIfPresent();
+
+      btnSubmit.textContent = 'Sending…';
+      const formData = buildFormData();
+      if (photoLink) {
+        formData.append(ENTRY_PHOTO, photoLink);
+      }
+
+      // Google Forms' formResponse endpoint doesn't return readable CORS
+      // data to JS, so the fetch always looks like it "fails" even on
+      // success. mode: 'no-cors' just fires the POST and moves on —
+      // there's no reliable way to confirm success/failure from here.
+      await fetch(FORM_RESPONSE_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: formData
+      });
+
+      showSubmitSuccess();
+
+    } catch (err) {
+      console.error('Submit error:', err);
+      submitting = false;
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = 'Send to install form →';
+      showToast('Could not send — check connection and try again');
+    }
+  }
+
+  btnSubmit.addEventListener('click', submitJob);
+
+  function showSubmitSuccess() {
+    const wasComplete = (jobComplete === 'Yes');
+    lastActivityTime = Date.now();
+    resultCard.classList.remove('show');
+    capturePreview.style.display = 'none';
+    manualWrap.classList.remove('show');
+    equipmentSection.style.display = 'none';
+    completeSection.style.display = 'none';
+    reasonsSection.style.display = 'none';
+    currentValue = null;
+    jobComplete = null;
+    capturedPhotoDataUrl = null;
+    submitting = false;
+
+    document.querySelectorAll('.reason-check').forEach(cb => cb.checked = false);
+    document.querySelectorAll('.equip-check').forEach(cb => {
+      cb.checked = (cb.value === 'Exterity'); // Exterity is on virtually every job
+    });
+    otherInput.value = '';
+    planLocationInput.value = '';
+    btnCompleteYes.classList.remove('complete-selected');
+    btnCompleteNo.classList.remove('complete-selected');
+    btnSubmit.classList.remove('ready-to-send');
+
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = 'Send to install form →';
+
+    // Reset the scan UI back to a clean "ready for the next one" state
+    placeholder.style.display = 'flex';
+    guideBox.style.display = 'none';
+    scanState.style.display = 'none';
+    btnCamera.style.display = 'block';
+    btnCamera.textContent = 'Start camera';
+    btnCamera.disabled = false;
+    btnCapture.style.display = 'none';
+    scanning = false;
+
+    if (activeTrack) {
+      activeTrack.stop();
+      activeTrack = null;
+    }
+    btnTorch.style.display = 'none';
+
+    showToast('Submitted — ready for the next one', true);
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    if (wasComplete) fireConfetti();
+    else fireSoClose();
+  }
+
+  // A small, dry, self-contained moment for an incomplete job — same
+  // "agonizingly close" energy as the confetti's opposite number, built
+  // entirely from text and CSS so there's no external media involved.
+  // A rotating pool of dry one-liners for an incomplete job — keeps the
+  // moment from going stale across a long shift of repeated scans. All
+  // original wording, sized so longer lines start smaller and still fit
+  // comfortably within the screen width once scaled up.
+  const SO_CLOSE_PHRASES = [
+    'SO CLOSE!!!!',
+    'ALMOST HAD IT!!!!',
+    'NOT TODAY!!!!',
+    'SO NEAR, YET SO FAR!!!!',
+    'NEXT TIME, MAYBE!!!!',
+    'CLOSE, BUT NO CIGAR!!!!',
+    'THE STRUGGLE IS REAL!!!!',
+    'BLOCKED BY THE BUILDING!!!!',
+    'BE BETTER…..'
+  ];
+
+  function fireSoClose() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.inset = '0';
+    overlay.style.display = 'flex';
+    overlay.style.alignItems = 'center';
+    overlay.style.justifyContent = 'center';
+    overlay.style.pointerEvents = 'none';
+    overlay.style.zIndex = '2000';
+    overlay.style.overflow = 'hidden';
+
+    const phrase = SO_CLOSE_PHRASES[Math.floor(Math.random() * SO_CLOSE_PHRASES.length)];
+
+    // Card-style background instead of bare text, so it reads clearly
+    // regardless of what's behind it — matches the app's existing
+    // result-card/form-section treatment (sand background, dark text).
+    const card = document.createElement('div');
+    card.style.background = 'var(--sand)';
+    card.style.borderRadius = '16px';
+    card.style.padding = '14px 22px';
+    card.style.boxShadow = '0 8px 32px rgba(0,0,0,0.45)';
+    card.style.opacity = '0';
+    card.style.transformOrigin = 'center center';
+
+    const text = document.createElement('div');
+    text.textContent = phrase;
+    text.style.fontWeight = '800';
+    text.style.letterSpacing = '0.06em';
+    text.style.color = 'var(--ink)';
+    // Longer phrases start at a smaller base size so they end up at a
+    // similarly comfortable final size once scaled — a single threshold
+    // wasn't granular enough across this pool's range (12 to 27 chars).
+    let baseFontSize;
+    if (phrase.length > 24) baseFontSize = '13px';
+    else if (phrase.length > 19) baseFontSize = '15px';
+    else if (phrase.length > 15) baseFontSize = '18px';
+    else baseFontSize = '24px';
+    text.style.fontSize = baseFontSize;
+    text.style.whiteSpace = 'nowrap';
+
+    card.appendChild(text);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    // Cap the scale so the text never grows wider than the screen,
+    // measured from its actual rendered width rather than a fixed
+    // multiplier — a fixed scale can overflow on narrower phones.
+    const cardWidth = card.getBoundingClientRect().width;
+    const maxScaleForWidth = (window.innerWidth * 0.88) / cardWidth;
+    const endScale = Math.min(9, Math.max(maxScaleForWidth, 1.5));
+
+    // Slow zoom from small to large, with a gentle side-to-side wobble
+    // layered on top via rotation, so it actually has time to be read
+    // rather than flashing past in under a second.
+    const startTime = performance.now();
+    const zoomDuration = 3400;   // time to grow from 1x to final scale
+    const holdDuration = 700;    // brief hold at full size before fading
+    const fadeOutStart = zoomDuration + holdDuration;
+    const totalDuration = fadeOutStart + 500;
+
+    const startScale = 1;
+    const wobbleDegrees = 6;
+    const wobbleSpeed = 0.0045; // radians per ms, roughly one wobble per ~1.4s
+
+    function frame(now) {
+      const elapsed = now - startTime;
+
+      if (elapsed <= zoomDuration) {
+        const t = elapsed / zoomDuration;
+        // ease-out cubic for a slow, deliberate approach rather than linear
+        const eased = 1 - Math.pow(1 - t, 3);
+        const scale = startScale + (endScale - startScale) * eased;
+        const wobble = Math.sin(elapsed * wobbleSpeed) * wobbleDegrees;
+        card.style.opacity = Math.min(t * 4, 1);
+        card.style.transform = 'scale(' + scale + ') rotate(' + wobble + 'deg)';
+      } else if (elapsed <= fadeOutStart) {
+        const wobble = Math.sin(elapsed * wobbleSpeed) * wobbleDegrees;
+        card.style.opacity = '1';
+        card.style.transform = 'scale(' + endScale + ') rotate(' + wobble + 'deg)';
+      } else {
+        const fadeT = (elapsed - fadeOutStart) / (totalDuration - fadeOutStart);
+        card.style.opacity = String(Math.max(1 - fadeT, 0));
+      }
+
+      if (elapsed < totalDuration) {
+        requestAnimationFrame(frame);
+      } else {
+        overlay.remove();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // A brief, lightweight celebration for a completed job — fires from the
+  // top of the screen, uses the app's own palette so it feels native rather
+  // than bolted on, and cleans itself up completely after under a second
+  // so it never lingers or gets in the way of starting the next scan.
+  function fireConfetti() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.style.position = 'fixed';
+    canvas.style.inset = '0';
+    canvas.style.width = '100vw';
+    canvas.style.height = '100vh';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = '2000';
+    document.body.appendChild(canvas);
+
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const colors = ['#2f8a61', '#1f6b4a', '#f4f0e6', '#d4452c'];
+    const pieceCount = 180;
+    const pieces = [];
+    for (let i = 0; i < pieceCount; i++) {
+      pieces.push({
+        x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+        y: window.innerHeight * 0.18,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -(Math.random() * 9 + 6),
+        size: Math.random() * 9 + 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 22,
+        gravity: 0.22 + Math.random() * 0.08
+      });
+    }
+
+    // Fireworks: a few timed bursts of small particles that explode outward
+    // from a point and fade, layered into the same canvas/loop as confetti.
+    let fireworks = [];
+    function spawnFirework() {
+      const cx = window.innerWidth * (0.25 + Math.random() * 0.5);
+      const cy = window.innerHeight * (0.25 + Math.random() * 0.3);
+      const sparkCount = 36;
+      for (let i = 0; i < sparkCount; i++) {
+        const angle = (Math.PI * 2 * i) / sparkCount + Math.random() * 0.2;
+        const speed = Math.random() * 5 + 3;
+        fireworks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 2.5 + 1.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          fade: 0.018 + Math.random() * 0.01
+        });
+      }
+    }
+    const fireworkTimes = [80, 550, 1100, 1650]; // ms after start, staggered bursts
+    let nextFireworkIndex = 0;
+
+    const startTime = performance.now();
+    const duration = 2200;
+
+    function frame(now) {
+      const elapsed = now - startTime;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      while (nextFireworkIndex < fireworkTimes.length && elapsed >= fireworkTimes[nextFireworkIndex]) {
+        spawnFirework();
+        nextFireworkIndex++;
+      }
+
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.spin;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        ctx.restore();
+      });
+
+      fireworks.forEach(s => {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.05; // light gravity drift on sparks
+        s.life -= s.fade;
+
+        if (s.life > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(s.life, 0);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+      fireworks = fireworks.filter(s => s.life > 0);
+
+      if (elapsed < duration) {
+        requestAnimationFrame(frame);
+      } else {
+        canvas.remove();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+})();
+</script>
+
+</body>
+</html>
